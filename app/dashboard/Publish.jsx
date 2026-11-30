@@ -29,11 +29,11 @@ export default function Publish({ hasExperience }) {
     setBusy(false);
     if (res.ok) {
       setExperience(data.experience);
-      setMessage({ ok: true, text: 'Published. Prices and packages on Fanvue now match your settings.' });
+      setMessage({ ok: true, text: 'Published. Prices on Fanvue now match your settings.' });
     } else if (data.error === 'reconnect_required') {
       setMessage({ ok: false, text: 'Fanvue needs new permissions. Sign out and connect with Fanvue again, then publish.' });
-    } else if (data.error === 'no_active_packages') {
-      setMessage({ ok: false, text: 'Turn on at least one package and save your settings first.' });
+    } else if (data.error === 'no_active_offers') {
+      setMessage({ ok: false, text: 'Turn on at least one option and save your settings first.' });
     } else {
       setMessage({ ok: false, text: `Publishing failed (${data.status || data.error || 'error'}).` });
     }
@@ -41,10 +41,10 @@ export default function Publish({ hasExperience }) {
 
   return (
     <section className="card stack">
-      <h2>Booking on your Fanvue profile</h2>
+      <h2>Requests on your Fanvue profile</h2>
       <p className="muted" style={{ margin: 0 }}>
-        Adds a “Book a 1:1 video call” experience to your profile, with one paid option per package. Publish again
-        after changing packages or prices.
+        Adds a “Request a personal message” experience to your profile, with one paid option for each thing fans can
+        order. Publish again after changing prices or delivery time.
       </p>
       {experience && (
         <div className="muted">

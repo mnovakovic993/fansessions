@@ -26,33 +26,31 @@ function verify(rawBody, header, secret) {
 
 async function handleActionPayment(event) {
   const o = event.data || {};
-  const bookingId = o.client_reference_id;
-  if (!bookingId) return 'no_client_reference';
+  const orderId = o.client_reference_id;
+  if (!orderId) return 'no_client_reference';
 
-  const { data: booking } = await db().from('bookings').select('*').eq('id', bookingId).maybeSingle();
-  if (!booking) return 'booking_not_found';
-  if (booking.fan_uuid !== o.buyer?.uuid) console.warn('webhook buyer differs from booking fan', bookingId);
+  const { data: order } = await db().from('orders').select('id, status, fan_uuid, creator_id').eq('id', orderId).maybeSingle();
+  if (!order) return 'order_not_found';
+  if (order.fan_uuid !== o.buyer?.uuid) console.warn('webhook buyer differs from order fan', orderId);
 
   if (event.type === 'app.experience.action.payment.succeeded') {
-    if (booking.status === 'confirmed') return 'already_confirmed';
-    // A late payment for an expired hold is still honoured if nothing else took the slot meanwhile.
-    const { data: clash } = await db()
-      .from('bookings')
-      .select('id')
-      .eq('creator_id', booking.creator_id)
-      .eq('status', 'confirmed')
-      .lt('starts_at', booking.ends_at)
-      .gt('ends_at', booking.starts_at)
-      .limit(1);
-    if (clash?.length) console.error('PAID BOOKING CLASHES WITH ANOTHER — needs manual follow-up', bookingId);
+    if (!['awaiting_payment', 'expired'].includes(order.status)) return 'already_' + order.status;
+    const { data: creator } = await db().from('creators').select('delivery_days').eq('id', order.creator_id).single();
+    const now = Date.now();
     await db()
-      .from('bookings')
-      .update({ status: 'confirmed', purchase_ref: o.purchase_reference, hold_expires_at: null })
-      .eq('id', bookingId);
-    return 'confirmed';
+      .from('orders')
+      .update({
+        status: 'paid',
+        purchase_ref: o.purchase_reference,
+        hold_expires_at: null,
+        paid_at: new Date(now).toISOString(),
+        due_at: new Date(now + (creator?.delivery_days ?? 5) * 86400000).toISOString(),
+      })
+      .eq('id', orderId);
+    return 'paid';
   }
   if (event.type === 'app.experience.action.refund.created') {
-    await db().from('bookings').update({ status: 'refunded' }).eq('id', bookingId);
+    await db().from('orders').update({ status: 'refunded' }).eq('id', orderId);
     return 'refunded';
   }
   return 'ignored';

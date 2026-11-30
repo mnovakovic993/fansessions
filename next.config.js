@@ -12,17 +12,8 @@ const nextConfig = {
   async headers() {
     return [
       {
-        // Everything except the call page: no camera or microphone.
-        source: '/((?!call).*)',
+        source: '/(.*)',
         headers: [...security, { key: 'Permissions-Policy', value: 'camera=(), microphone=(), geolocation=(), payment=()' }],
-      },
-      {
-        // The call page embeds Daily, which needs camera, microphone and screen capture.
-        source: '/call',
-        headers: [
-          ...security,
-          { key: 'Permissions-Policy', value: 'camera=*, microphone=*, display-capture=*, fullscreen=*, geolocation=(), payment=()' },
-        ],
       },
     ];
   },

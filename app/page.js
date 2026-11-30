@@ -1,15 +1,16 @@
 import { redirect } from 'next/navigation';
 import { currentCreator } from '@/lib/session';
+import { APP_STORE_URL } from './legal';
 
 export const dynamic = 'force-dynamic';
 
 export const metadata = {
-  title: 'Fan Sessions · Paid 1:1 video calls for Fanvue creators',
+  title: 'Made For You · Sell personal videos and voice messages on Fanvue',
   description:
-    'Sell private video calls of 10 to 60 minutes at your own prices. Fans book a time and pay on Fanvue; the call opens at the booked time with a timer.',
+    'Fans order a personal video, voice message or photo from your Fanvue profile and pay up front. You make it when it suits you; it is delivered in Fanvue messages.',
   openGraph: {
-    title: 'Fan Sessions · Paid 1:1 video calls for Fanvue creators',
-    description: 'Fans book a time on your Fanvue profile and pay there. You show up and talk.',
+    title: 'Made For You · Personal requests for Fanvue creators',
+    description: 'Fans order and pay on your Fanvue profile. You make it, and it arrives in their Fanvue messages.',
     images: ['/preview-1.jpg'],
   },
 };
@@ -23,26 +24,26 @@ const ERRORS = {
 };
 
 const STEPS = [
-  ['Set your terms', 'Choose call lengths from 10 to 60 minutes, a price for each, and the hours in the week you are free.', '/preview-2.jpg'],
-  ['Fans book and pay on Fanvue', 'A booking option appears on your profile. Fans see open times in their own time zone, pick one and pay in Fanvue’s checkout.', '/preview-3.jpg'],
-  ['Talk at the booked time', 'The call opens in a new tab 10 minutes before the start. A timer keeps it to the booked length, then the room closes.', '/preview-4.jpg'],
+  ['Choose what you offer', 'Personal videos, voice messages, photos, or any mix. Set a price for each and how many days you need to deliver.', '/preview-2.jpg'],
+  ['Fans order and pay on Fanvue', 'A “Request a personal message” option appears on your profile. Fans say who it is for and what to say, then pay in Fanvue’s checkout.', '/preview-3.jpg'],
+  ['Make it, send it', 'Record it when it suits you and upload it in the app. It goes into your Fanvue vault and straight to the fan’s Fanvue messages.', '/preview-4.jpg'],
 ];
 
 const FEATURES = [
-  ['Your prices', 'Anything from $3 to $500 per call, per length.'],
-  ['No double bookings', 'A time is held for 10 minutes while the fan pays, and only confirmed once Fanvue reports the payment.'],
-  ['Breaks between calls', 'Set a buffer so calls never run back to back.'],
-  ['Private and never recorded', 'One room per booking, two people at most, recording turned off.'],
-  ['Calendar reminders', 'Both sides can add the call to Google, Apple or Outlook calendar with a reminder.'],
-  ['Know what happened', 'After each call you see whether it took place or someone did not join, plus any problem reports.'],
+  ['Your prices', 'Anything from $3 to $500, set separately for videos, voice messages and photos.'],
+  ['Paid up front', 'You only see a request once Fanvue has taken the payment. No chasing fans for money.'],
+  ['Clear requests', 'Every order comes with the name, occasion and exactly what to say, so you can make it in one take.'],
+  ['Deadlines you set', 'Pick 1 to 14 days. Your to-do list is sorted by what is due first, with overdue orders marked.'],
+  ['Stays on Fanvue', 'Delivery goes through your Fanvue vault and messages, and Fanvue checks every upload as usual.'],
+  ['You can say no', 'Decline any request with a short reason, and report the ones that cross a line.'],
 ];
 
 const FAQ = [
-  ['What does it cost?', 'Nothing up front and no monthly fee. Fan Sessions keeps 15% of what you earn from calls; Fanvue shows this when you connect the app. Fanvue’s usual fees apply as with any other sale.'],
-  ['How do I get paid?', 'Fans pay through Fanvue, so the money arrives in your Fanvue balance like any other sale. Fan Sessions never handles your payouts.'],
-  ['What do fans need?', 'A Fanvue account and a browser with a camera and microphone. Nothing to install.'],
-  ['What if a fan does not show up?', 'The booking is not refunded, and the no-show shows up in your past calls. If you are the one who misses a call, the fan can ask for a new time or a refund through Fanvue.'],
-  ['Is my content safe?', 'Calls are not recorded by Fan Sessions and the room closes 5 minutes after the booked end.'],
+  ['What does it cost?', 'Nothing up front and no monthly fee. Made For You keeps 15% of what you earn from requests; Fanvue shows this when you connect the app. Fanvue’s usual fees apply as with any other sale.'],
+  ['How do I get paid?', 'Fans pay through Fanvue, so the money arrives in your Fanvue balance like any other sale. The app never handles your payouts.'],
+  ['How is it delivered?', 'You upload the file in the app. It goes straight into your own Fanvue vault and is sent to the fan as a Fanvue message. We do not keep a copy.'],
+  ['What if I don’t want to make a request?', 'Decline it with a short reason and refund the purchase on Fanvue. Requests can’t contain links or contact details, and you can report anything inappropriate.'],
+  ['What do fans need?', 'A Fanvue account that you can message, so a follow or a subscription. The app checks this before they pay.'],
 ];
 
 export default async function Home({ searchParams }) {
@@ -55,7 +56,7 @@ export default async function Home({ searchParams }) {
       <header className="lp-nav">
         <div className="row" style={{ gap: 10 }}>
           <img src="/logo.png" alt="" width="32" height="32" style={{ borderRadius: 8 }} />
-          <strong>Fan Sessions</strong>
+          <strong>Made For You</strong>
         </div>
         <a className="btn secondary" href="/api/auth/login">Connect with Fanvue</a>
       </header>
@@ -63,19 +64,20 @@ export default async function Home({ searchParams }) {
       <section className="lp-hero">
         <div className="stack">
           <span className="badge">For Fanvue creators</span>
-          <h1 className="lp-title">Sell paid 1:1 video calls to your fans</h1>
+          <h1 className="lp-title">Sell personal videos and voice messages to your fans</h1>
           <p className="lp-lead">
-            Set your prices and the hours you are free. Fans book a time on your Fanvue profile and pay there. At the booked
-            time, you talk.
+            Fans order from your Fanvue profile and pay up front. You make it when it suits you, and it arrives in their Fanvue
+            messages.
           </p>
           {error && <p className="error">{ERRORS[error] || `Sign-in failed (${error}).`}</p>}
           <div className="row">
             <a className="btn" href="/api/auth/login">Connect with Fanvue</a>
             <a href="#how">How it works</a>
+            <a href={APP_STORE_URL}>Find us in the Fanvue App Store</a>
           </div>
           <div className="muted small">No monthly fee. Takes about five minutes to set up.</div>
         </div>
-        <img className="lp-shot" src="/preview-1.jpg" alt="Fan Sessions booking and call screens" width="1200" height="675" />
+        <img className="lp-shot" src="/preview-1.jpg" alt="Made For You request and delivery screens" width="1200" height="675" />
       </section>
 
       <section id="how" className="lp-section stack">
@@ -117,14 +119,15 @@ export default async function Home({ searchParams }) {
       </section>
 
       <section className="lp-section card stack lp-cta">
-        <h2 className="lp-h2">Ready to take your first booking?</h2>
-        <p className="muted">Connect your Fanvue account, set a price and your hours, and publish to your profile.</p>
+        <h2 className="lp-h2">Ready to take your first request?</h2>
+        <p className="muted">Connect your Fanvue account, set your prices and delivery time, and publish to your profile.</p>
         <div>
           <a className="btn" href="/api/auth/login">Connect with Fanvue</a>
         </div>
       </section>
 
       <footer className="footer">
+        <a href={APP_STORE_URL}>Fanvue App Store</a>
         <a href="/support">Help &amp; Support</a>
         <a href="/terms">Terms of Service</a>
         <a href="/privacy">Privacy Policy</a>

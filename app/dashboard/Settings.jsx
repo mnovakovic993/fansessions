@@ -1,39 +1,17 @@
 'use client';
 
 import { useState } from 'react';
-
-const DAYS = ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday'];
-const DURATIONS = [10, 15, 20, 30, 45, 60];
-const DEFAULT_PACKAGES = [
-  { durationMin: 10, priceCents: 1500, active: true },
-  { durationMin: 20, priceCents: 2500, active: true },
-  { durationMin: 30, priceCents: 3500, active: false },
-];
-
-function timezones() {
-  try {
-    return Intl.supportedValuesOf('timeZone');
-  } catch {
-    return ['Europe/London', 'Europe/Belgrade', 'America/New_York', 'America/Los_Angeles'];
-  }
-}
+import { KINDS } from '@/lib/offers';
 
 export default function Settings({ initial }) {
   const [accepting, setAccepting] = useState(initial.accepting);
-  const [timezone, setTimezone] = useState(initial.timezone);
-  const [bufferMin, setBufferMin] = useState(initial.bufferMin);
-  const [packages, setPackages] = useState(initial.packages.length ? initial.packages : DEFAULT_PACKAGES);
-  const [hours, setHours] = useState(() => {
-    const byDay = DAYS.map((_, i) => ({ on: false, start: '17:00', end: '21:00', weekday: i }));
-    for (const r of initial.availability) byDay[r.weekday] = { on: true, start: r.start, end: r.end, weekday: r.weekday };
-    return byDay;
-  });
+  const [deliveryDays, setDeliveryDays] = useState(initial.deliveryDays);
+  const [guidelines, setGuidelines] = useState(initial.guidelines);
+  const [offers, setOffers] = useState(initial.offers);
   const [status, setStatus] = useState(null);
   const [saving, setSaving] = useState(false);
 
-  const updatePackage = (i, patch) => setPackages((ps) => ps.map((p, j) => (j === i ? { ...p, ...patch } : p)));
-  const updateDay = (i, patch) => setHours((hs) => hs.map((h, j) => (j === i ? { ...h, ...patch } : h)));
-  const unusedDurations = DURATIONS.filter((d) => !packages.some((p) => p.durationMin === d));
+  const update = (i, patch) => setOffers((os) => os.map((o, j) => (j === i ? { ...o, ...patch } : o)));
 
   async function save() {
     setSaving(true);
@@ -43,131 +21,78 @@ export default function Settings({ initial }) {
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({
         accepting,
-        timezone,
-        bufferMin: Number(bufferMin),
-        packages: packages.map((p) => ({ ...p, priceCents: Math.round(Number(p.priceCents)) })),
-        availability: hours.filter((h) => h.on).map(({ weekday, start, end }) => ({ weekday, start, end })),
+        deliveryDays: Number(deliveryDays),
+        guidelines,
+        offers: offers.map((o) => ({ ...o, priceCents: Math.round(Number(o.priceCents)) })),
       }),
     });
     const data = await res.json().catch(() => ({}));
     setSaving(false);
-    if (res.ok) setStatus({ ok: true, text: 'Saved.' });
+    if (res.ok) setStatus({ ok: true, text: 'Saved. Publish again so Fanvue shows the new prices.' });
     else setStatus({ ok: false, text: (data.details || [data.error || 'Could not save']).join(' · ') });
   }
 
   return (
     <div className="stack">
+      <h2 className="lp-h2" style={{ fontSize: 20 }}>Settings</h2>
       <section className="card row spread">
         <div>
-          <h2>Accept bookings</h2>
-          <div className="muted">{accepting ? 'Fans can book calls.' : 'Paused: fans see that you are not available.'}</div>
+          <h2>Accept requests</h2>
+          <div className="muted">{accepting ? 'Fans can order from you.' : 'Paused: fans see that you are not taking requests.'}</div>
         </div>
-        <input
-          type="checkbox"
-          aria-label="Accept bookings"
-          checked={accepting}
-          onChange={(e) => setAccepting(e.target.checked)}
-        />
+        <input type="checkbox" aria-label="Accept requests" checked={accepting} onChange={(e) => setAccepting(e.target.checked)} />
       </section>
 
       <section className="card stack">
-        <h2>Packages</h2>
-        {packages.map((p, i) => (
-          <div className="row spread" key={p.durationMin}>
+        <h2>What fans can order</h2>
+        {offers.map((o, i) => (
+          <div className="row spread" key={o.kind}>
             <label className="row" style={{ color: 'var(--text)', fontSize: 15 }}>
-              <input type="checkbox" checked={p.active} onChange={(e) => updatePackage(i, { active: e.target.checked })} />
-              {p.durationMin} minutes
+              <input type="checkbox" checked={o.active} onChange={(e) => update(i, { active: e.target.checked })} />
+              {KINDS[o.kind].label}
             </label>
             <div className="row">
-              <label htmlFor={`price-${i}`}>Price (USD)</label>
+              <label htmlFor={`price-${o.kind}`}>Price (USD)</label>
               <input
-                id={`price-${i}`}
+                id={`price-${o.kind}`}
                 type="number"
                 min="3"
                 max="500"
                 step="1"
                 style={{ width: 100 }}
-                value={p.priceCents / 100}
-                onChange={(e) => updatePackage(i, { priceCents: Math.round(Number(e.target.value) * 100) })}
+                value={o.priceCents / 100}
+                onChange={(e) => update(i, { priceCents: Math.round(Number(e.target.value) * 100) })}
               />
-              <button
-                className="btn secondary"
-                type="button"
-                onClick={() => setPackages((ps) => ps.filter((_, j) => j !== i))}
-              >
-                Remove
-              </button>
             </div>
           </div>
         ))}
-        {unusedDurations.length > 0 && (
-          <div className="row">
-            <label htmlFor="add-duration">Add a length</label>
-            <select
-              id="add-duration"
-              value=""
-              onChange={(e) => {
-                const d = Number(e.target.value);
-                if (d) setPackages((ps) => [...ps, { durationMin: d, priceCents: 2000, active: true }].sort((a, b) => a.durationMin - b.durationMin));
-              }}
-            >
-              <option value="">Choose…</option>
-              {unusedDurations.map((d) => (
-                <option key={d} value={d}>{d} minutes</option>
-              ))}
-            </select>
-          </div>
-        )}
         <div className="muted">Fanvue allows prices from $3 to $500.</div>
       </section>
 
       <section className="card stack">
-        <h2>Availability</h2>
+        <h2>Delivery and guidelines</h2>
         <div className="row">
-          <label htmlFor="tz">Time zone</label>
-          <select id="tz" value={timezone} onChange={(e) => setTimezone(e.target.value)} style={{ maxWidth: 280 }}>
-            {timezones().map((tz) => (
-              <option key={tz} value={tz}>{tz}</option>
-            ))}
-          </select>
-        </div>
-        {hours.map((h, i) => (
-          <div className="row spread" key={DAYS[i]}>
-            <label className="row" style={{ color: 'var(--text)', fontSize: 15, minWidth: 140 }}>
-              <input type="checkbox" checked={h.on} onChange={(e) => updateDay(i, { on: e.target.checked })} />
-              {DAYS[i]}
-            </label>
-            <div className="row">
-              <input
-                type="time"
-                aria-label={`${DAYS[i]} start`}
-                value={h.start}
-                disabled={!h.on}
-                onChange={(e) => updateDay(i, { start: e.target.value })}
-              />
-              <span className="muted">to</span>
-              <input
-                type="time"
-                aria-label={`${DAYS[i]} end`}
-                value={h.end}
-                disabled={!h.on}
-                onChange={(e) => updateDay(i, { end: e.target.value })}
-              />
-            </div>
-          </div>
-        ))}
-        <div className="row">
-          <label htmlFor="buffer">Break between calls (minutes)</label>
+          <label htmlFor="days">I deliver within</label>
           <input
-            id="buffer"
+            id="days"
             type="number"
-            min="0"
-            max="60"
-            style={{ width: 90 }}
-            value={bufferMin}
-            onChange={(e) => setBufferMin(e.target.value)}
+            min="1"
+            max="14"
+            style={{ width: 80 }}
+            value={deliveryDays}
+            onChange={(e) => setDeliveryDays(e.target.value)}
           />
+          <span className="muted">days</span>
         </div>
+        <label htmlFor="guidelines">What fans should know before ordering (optional)</label>
+        <textarea
+          id="guidelines"
+          rows={3}
+          maxLength={600}
+          placeholder="For example: birthday and pep-talk messages welcome. I decline anything explicit or about other people without their consent."
+          value={guidelines}
+          onChange={(e) => setGuidelines(e.target.value)}
+        />
       </section>
 
       <div className="row">

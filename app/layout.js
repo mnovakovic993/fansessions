@@ -1,8 +1,8 @@
 import './globals.css';
 
 export const metadata = {
-  title: 'Fan Sessions',
-  description: 'Paid 1:1 video calls between creators and fans, booked and paid on Fanvue.',
+  title: 'Made For You',
+  description: 'Personal videos, voice messages and photos that fans order and pay for on Fanvue.',
 };
 
 export default function RootLayout({ children }) {

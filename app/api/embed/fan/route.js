@@ -53,7 +53,7 @@ export async function GET(request) {
     .maybeSingle();
   if (!creator) return NextResponse.redirect(errorUrl('creator_not_connected'));
 
-  const res = NextResponse.redirect(new URL(`/book?theme=${theme}`, process.env.APP_URL).toString());
+  const res = NextResponse.redirect(new URL(`/order?theme=${theme}`, process.env.APP_URL).toString());
   setCookie(
     res,
     FAN_COOKIE,
