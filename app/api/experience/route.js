@@ -8,6 +8,12 @@ export const dynamic = 'force-dynamic';
 
 const EXPERIENCE_ID = 'personal-requests';
 
+const ARTICLE = { video: 'a personal video', voice: 'a voice message', photo: 'a personal photo' };
+function listKinds(offers) {
+  const names = offers.map((o) => ARTICLE[o.kind]);
+  return names.length > 1 ? `${names.slice(0, -1).join(', ')} or ${names[names.length - 1]}` : names[0];
+}
+
 function appUuid() {
   const id = (process.env.FANVUE_APP_UUID || '').trim();
   if (!id) throw new Error('FANVUE_APP_UUID must be set');
@@ -57,7 +63,7 @@ export async function POST() {
     appUuid: appUuid(),
     externalExperienceId: EXPERIENCE_ID,
     title: 'Request a personal message',
-    description: `Order a personal video, voice message or photo made just for you. Tell me who it is for and what to say, pay on Fanvue, and get it in your Fanvue messages within ${days} day${days === 1 ? '' : 's'}.`,
+    description: `Order ${listKinds(active)} made just for you. Tell me who it is for and what to say, pay on Fanvue, and get it in your Fanvue messages within ${days} day${days === 1 ? '' : 's'}.`,
     accessMode: 'FREE',
     deliveryMode: 'EMBEDDED',
     imageUrl: `${process.env.APP_URL}/cover.jpg`,
