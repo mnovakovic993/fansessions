@@ -1,4 +1,5 @@
 import { NextResponse } from 'next/server';
+import { appUrl } from '@/lib/url';
 import { apiRequest, accessTokenFor } from '@/lib/fanvue';
 import { db } from '@/lib/supabase';
 import { FAN_COOKIE, FAN_MAX_AGE, fanSessionValue, setCookie } from '@/lib/session';
@@ -33,7 +34,7 @@ export async function GET(request) {
   const params = new URL(request.url).searchParams;
   const token = params.get('token');
   const theme = params.get('theme') === 'light' ? 'light' : 'dark';
-  const errorUrl = (reason) => new URL(`/embed-error?reason=${encodeURIComponent(reason)}`, process.env.APP_URL).toString();
+  const errorUrl = (reason) => new URL(`/embed-error?reason=${encodeURIComponent(reason)}`, appUrl()).toString();
   if (!token) return NextResponse.redirect(errorUrl('missing_token'));
 
   let result;
@@ -53,7 +54,7 @@ export async function GET(request) {
     .maybeSingle();
   if (!creator) return NextResponse.redirect(errorUrl('creator_not_connected'));
 
-  const res = NextResponse.redirect(new URL(`/order?theme=${theme}`, process.env.APP_URL).toString());
+  const res = NextResponse.redirect(new URL(`/order?theme=${theme}`, appUrl()).toString());
   setCookie(
     res,
     FAN_COOKIE,

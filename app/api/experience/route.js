@@ -1,4 +1,5 @@
 import { NextResponse } from 'next/server';
+import { appUrl } from '@/lib/url';
 import { currentCreator } from '@/lib/session';
 import { db } from '@/lib/supabase';
 import { accessTokenFor, apiRequest } from '@/lib/fanvue';
@@ -66,7 +67,7 @@ export async function POST() {
     description: `Order ${listKinds(active)} made just for you. Tell me who it is for and what to say, pay on Fanvue, and get it in your Fanvue messages within ${days} day${days === 1 ? '' : 's'}.`,
     accessMode: 'FREE',
     deliveryMode: 'EMBEDDED',
-    imageUrl: `${process.env.APP_URL}/cover.jpg`,
+    imageUrl: `${appUrl()}/cover.jpg`,
     actions: active.map((o) => ({
       externalActionId: actionId(o.kind),
       title: KINDS[o.kind].label,

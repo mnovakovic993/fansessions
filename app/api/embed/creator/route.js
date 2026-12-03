@@ -1,4 +1,5 @@
 import { NextResponse } from 'next/server';
+import { appUrl } from '@/lib/url';
 import { authorizeOnBehalf, exchangeCode, upsertCreatorFromTokens } from '@/lib/fanvue';
 import { randomString, pkceChallenge } from '@/lib/crypto';
 import { SESSION_COOKIE, SESSION_MAX_AGE, setCookie, sessionValue } from '@/lib/session';
@@ -10,7 +11,7 @@ export async function GET(request) {
   const params = new URL(request.url).searchParams;
   const token = params.get('token');
   const theme = params.get('theme') === 'light' ? 'light' : 'dark';
-  const errorUrl = (reason) => new URL(`/embed-error?reason=${encodeURIComponent(reason)}`, process.env.APP_URL).toString();
+  const errorUrl = (reason) => new URL(`/embed-error?reason=${encodeURIComponent(reason)}`, appUrl()).toString();
 
   if (!token) return NextResponse.redirect(errorUrl('missing_token'));
 
@@ -21,7 +22,7 @@ export async function GET(request) {
     const tokens = await exchangeCode(code, verifier);
     const creatorId = await upsertCreatorFromTokens(tokens);
 
-    const res = NextResponse.redirect(new URL(`/dashboard?embedded=1&theme=${theme}`, process.env.APP_URL).toString());
+    const res = NextResponse.redirect(new URL(`/dashboard?embedded=1&theme=${theme}`, appUrl()).toString());
     setCookie(res, SESSION_COOKIE, sessionValue(creatorId), SESSION_MAX_AGE);
     return res;
   } catch (e) {

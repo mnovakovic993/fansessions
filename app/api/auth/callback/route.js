@@ -1,4 +1,5 @@
 import { NextResponse } from 'next/server';
+import { appUrl } from '@/lib/url';
 import { cookies } from 'next/headers';
 import { exchangeCode, upsertCreatorFromTokens } from '@/lib/fanvue';
 import { unsign } from '@/lib/crypto';
@@ -7,7 +8,7 @@ import { SESSION_COOKIE, SESSION_MAX_AGE, setCookie, sessionValue } from '@/lib/
 export const dynamic = 'force-dynamic';
 
 function fail(reason) {
-  const url = new URL('/', process.env.APP_URL);
+  const url = new URL('/', appUrl());
   url.searchParams.set('error', reason);
   return NextResponse.redirect(url.toString());
 }
@@ -38,7 +39,7 @@ export async function GET(request) {
     return fail(e.message === 'db_failed' ? 'db_failed' : 'profile_failed');
   }
 
-  const res = NextResponse.redirect(new URL('/dashboard', process.env.APP_URL).toString());
+  const res = NextResponse.redirect(new URL('/dashboard', appUrl()).toString());
   setCookie(res, SESSION_COOKIE, sessionValue(creatorId), SESSION_MAX_AGE);
   setCookie(res, 'fs_oauth', '', 0);
   return res;
