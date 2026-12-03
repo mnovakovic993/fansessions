@@ -64,6 +64,7 @@ create table if not exists orders (
   delivered_at timestamptz,
   delivered_manually boolean not null default false,
   decline_reason text,
+  refund_requested_at timestamptz,
   created_at timestamptz not null default now()
 );
 create index if not exists orders_creator_status on orders (creator_id, status, created_at desc);

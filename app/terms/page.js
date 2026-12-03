@@ -28,9 +28,10 @@ export default function Terms() {
           the creator’s earnings on orders made through the app.
         </li>
         <li>
-          Refunds are handled through Fanvue. If a creator declines a request or does not deliver by the promised date, the fan is
-          entitled to a refund: the creator refunds it on Fanvue, or the fan can write to{' '}
-          <a href={`mailto:${SUPPORT_EMAIL}`}>{SUPPORT_EMAIL}</a> and we will help request it from Fanvue.
+          If a creator declines a request or does not deliver by the promised date, the fan is entitled to a full refund. Creators
+          cannot refund app purchases themselves, so we (Made For You support) request the refund from Fanvue support, normally within
+          2 business days of the decline or missed date. Fanvue then refunds the fan. The fan does not need to do anything, but can
+          write to <a href={`mailto:${SUPPORT_EMAIL}`}>{SUPPORT_EMAIL}</a> at any time.
         </li>
       </ul>
 
@@ -51,7 +52,7 @@ export default function Terms() {
       <h2>5. Creators’ responsibilities</h2>
       <p>
         Creators are responsible for the content they make and deliver, for delivering on time or declining in good time, for
-        refunding declined or undelivered orders on Fanvue, and for their own taxes. Publish again on Fanvue after changing prices.
+        and for their own taxes. Refunds for declined or undelivered orders are requested by us from Fanvue support, as described above. Publish again on Fanvue after changing prices.
       </p>
 
       <h2>6. Availability of the service</h2>

@@ -42,7 +42,7 @@ const FAQ = [
   ['What does it cost?', 'Nothing up front and no monthly fee. Made For You keeps 15% of what you earn from requests; Fanvue shows this when you connect the app. Fanvue’s usual fees apply as with any other sale.'],
   ['How do I get paid?', 'Fans pay through Fanvue, so the money arrives in your Fanvue balance like any other sale. The app never handles your payouts.'],
   ['How is it delivered?', 'You upload the file in the app. It goes straight into your own Fanvue vault and is sent to the fan as a Fanvue message. We do not keep a copy.'],
-  ['What if I don’t want to make a request?', 'Decline it with a short reason and refund the purchase on Fanvue. Requests can’t contain links or contact details, and you can report anything inappropriate.'],
+  ['What if I don’t want to make a request?', 'Decline it with a short reason. You don’t refund it yourself: Made For You support asks Fanvue support to refund the fan, usually within 2 business days. Requests can’t contain links or contact details, and you can report anything inappropriate.'],
   ['What do fans need?', 'A Fanvue account that you can message, so a follow or a subscription. The app checks this before they pay.'],
 ];
 

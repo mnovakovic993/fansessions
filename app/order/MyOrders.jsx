@@ -42,6 +42,13 @@ function Order({ o, creatorName }) {
           {creatorName}: {o.declineReason}
         </div>
       )}
+      {o.status === 'declined' && (
+        <div className="muted small">
+          {o.refundRequestedAt
+            ? 'Your refund has been requested from Fanvue support.'
+            : 'Made For You support will ask Fanvue support to refund you, usually within 2 business days.'}
+        </div>
+      )}
       {!open && sent !== 'ok' && (
         <div>
           <button type="button" className="btn secondary" style={{ minHeight: 32, fontSize: 13 }} onClick={() => setOpen(true)}>

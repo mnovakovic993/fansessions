@@ -129,7 +129,7 @@ export default function OrderForm({ offers, creatorName, deliveryDays, guideline
         <h2>3. Pay and send</h2>
         <div className="muted">
           You pay on Fanvue. {creatorName} sends your {KINDS[kind].short} to your Fanvue messages within {deliveryDays} day
-          {deliveryDays === 1 ? '' : 's'}. If {creatorName} can’t make it, the request is declined and refunded through Fanvue.
+          {deliveryDays === 1 ? '' : 's'}. If {creatorName} declines it or doesn’t deliver on time, Made For You support asks Fanvue support to refund you. You don’t need to do anything.
         </div>
         <div className="row">
           <button className="btn" type="submit" disabled={locked}>

@@ -155,7 +155,7 @@ function OpenOrder({ order, onChange }) {
             Also report this request as inappropriate
           </label>
           <div className="muted small">
-            Declining does not refund the fan by itself. Refund the purchase on Fanvue, or contact support if you cannot.
+            You don’t refund it yourself: Made For You support asks Fanvue support to refund the fan.
           </div>
           <div className="row">
             <button className="btn" type="button" onClick={decline} disabled={!reason.trim()}>

@@ -25,8 +25,8 @@ export default function Support() {
           “Upload and send”. It goes into your Fanvue vault and is sent to the fan in your Fanvue messages.
         </li>
         <li>
-          Can’t or won’t make one? Click “Decline”, tell the fan why, and refund the purchase on Fanvue. Tick “report” if the request
-          was inappropriate.
+          Can’t or won’t make one? Click “Decline” and tell the fan why. Tick “report” if the request was inappropriate. You don’t
+          refund it yourself: we ask Fanvue support to refund the fan.
         </li>
       </ol>
       <p>After changing prices or delivery time, save and click “Update on Fanvue” so your profile shows the new options.</p>
@@ -46,7 +46,8 @@ export default function Support() {
       </p>
       <p>
         <strong>What if it doesn’t arrive?</strong> Use “Report a problem” under “Your requests”, or email us. Undelivered and
-        declined orders are refunded through Fanvue.
+        declined orders are refunded: we (Made For You support) request the refund from Fanvue support, normally within 2 business
+        days. You don’t need to do anything.
       </p>
       <p>
         <strong>Upload stuck?</strong> Keep the page open until it says sent. If it stops, press “Send again”; the file is already in
